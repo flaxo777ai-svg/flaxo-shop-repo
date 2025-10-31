@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLAXO SHOP</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<style>
+:root{
+  --accent:#200100;
+  --text:#fff;
+  font-family:Inter, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+    background:#f5f5f5;
+    color:#222;
+    font-family:Inter,sans-serif;
+    -webkit-tap-highlight-color: transparent; 
+}
+body:has(#fixed-navbar){
+    padding-bottom: 70px; 
+}
+/* Ensure all buttons show the pointer cursor */
+button {
+  cursor: pointer; 
+}
+
+/* Container */
+.container{
+    max-width:420px;
+    margin:0 auto;
+    padding:16px 0 100px; 
+}
+
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;background:var(--accent);border-radius:0 0 18px 18px;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo img{width:45px;height:45px;border-radius:14px;}
+header h1{font-size:18px;color:var(--text);}
+header p{font-size:12px;color:#ffcdc0;}
+.login-btn{background:var(--text);color:var(--accent);border:none;padding:6px 12px;border-radius:12px;font-weight:600;cursor:pointer;}
+
+/* Banner Slider */
+.banner-container{position:relative;width:100%;height:180px;margin:16px 0;overflow:hidden;border-radius:18px;}
+.banner-container img{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:100%;transition:left 0.5s ease;}
+.banner-container img.active{left:0;}
+.banner-container img.prev{left:-100%;}
+
+/* Section Title */
+.section-title{margin:16px 0;font-size:22px;font-weight:700;text-align:center;color:#222;}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:0 12px;}
+.card{
+    padding:8px;
+    border-radius:16px;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    /* Product Card Staggered Initial State */
+    transform:translateY(20px);
+    opacity:0;
+    /* Product Card Staggered Transition Time */
+    transition:all .5s ease; 
+    -webkit-tap-highlight-color: transparent; 
+}
+.card.show{transform:translateY(0);opacity:1;}
+.thumb{width:100%;padding-top:100%;position:relative;border-radius:14px;overflow:hidden;}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.meta{margin-top:6px;display:flex;align-items:center;justify-content:center;}
+.meta .title{font-size:12px;font-weight:600;color:#222;text-align:center;}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none !important;
+    transform: translateY(0) !important;
+    opacity: 1 !important;
+  }
+}
+
+/* --- MODAL UPDATES FOR BLUR AND ANIMATION --- */
+.backdrop{
+    position:fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:80;
+    /* Transition for blur and background opacity */
+    transition: all 0.3s ease; 
+    backdrop-filter: blur(0px); 
+    -webkit-backdrop-filter: blur(0px); 
+}
+.backdrop.show{
+    display:flex;
+    backdrop-filter: blur(8px); 
+    -webkit-backdrop-filter: blur(8px); 
+    background:rgba(0,0,0,0.25);
+}
+
+.modal{
+    position:relative;
+    width:min(90%,320px);
+    border-radius:26px;
+    background:var(--accent);
+    color:var(--text);
+    padding:18px;
+    /* Modal Initial State */
+    transform:scale(0.85); 
+    opacity:0;
+    /* ✅ Modal Springy Transition */
+    transition:all .3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+}
+.modal.show{
+    /* Modal Final State */
+    transform:scale(1);
+    opacity:1;
+}
+.modal h2{text-align:center;margin-bottom:14px;}
+.modal button{
+    margin-top:20px;
+    padding:10px 14px;
+    border:none;
+    border-radius:12px;
+    background:var(--text);
+    color:var(--accent);
+    font-weight:600;
+    cursor:pointer;
+    display:block;
+    margin-left:auto;
+    margin-right:auto;
+    transition:transform .15s ease;
+    -webkit-tap-highlight-color: transparent; 
+}
+.modal button:active{transform:scale(0.95);}
+
+/* --- FOOTER & NAVBAR ADJUSTMENTS --- */
+footer{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    padding:12px;
+    margin-top:16px; 
+    margin-bottom: 20px; 
+}
+footer > * {
+    visibility: hidden;
+    height: 0;
+    margin: 0;
+    padding: 0;
+}
+
+/* Fixed Bottom Navbar */
+.navbar{
+  position:fixed;
+  bottom:16px; 
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--accent); 
+  padding:6px 14px; 
+  border-radius:24px;
+  display:flex;
+  gap:24px; 
+  justify-content:center;
+  align-items:center;
+  width: min-content; 
+  transition: all 0.3s ease;
+  z-index: 70; 
+}
+.navbar a{
+    color:var(--text);
+    text-decoration:none;
+    font-size:12px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    -webkit-tap-highlight-color: transparent; 
+}
+.navbar a i{font-size:18px;margin-bottom:2px;}
+
+
+/* Fixed element for the simplified footer content (Appears ABOVE Nav) */
+#footer-in-nav-wrapper {
+    position: fixed;
+    bottom: 65px; 
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(90%, 400px); 
+    background: none; 
+    padding: 0;
+    border-radius: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 69;
+    text-align: center;
+    pointer-events: none; 
+}
+#footer-in-nav-wrapper.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto; 
+}
+.footer-in-nav-content {
+    display: flex; 
+    flex-direction: column; 
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    color: #222; 
+    font-size: 11px; 
+    line-height: 1.4;
+    white-space: nowrap; 
+}
+.footer-socials-text {
+    font-size: 12px;
+    font-weight: 600;
+}
+.footer-socials-text a {
+    color: #222; 
+    text-decoration: none;
+    font-weight: 600;
+    margin: 0 4px;
+    display: inline-flex; 
+    align-items: center;
+}
+.footer-socials-text i {
+    font-size: 14px;
+    margin-right: 2px;
+}
+.footer-socials-text span {
+    font-size: 11px; 
+}
+.footer-copyright-text {
+    margin-top: 4px; 
+    font-weight: 500;
+    font-size: 11px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="logo">
+      <img src="images/logo.png" alt="Logo">
+      <div>
+        <h1>FLAXO SHOP</h1>
+        <p>Fast & Secure TopUps</p>
+      </div>
+    </div>
+    <button class="login-btn">LOGIN</button>
+  </header>
+
+  <div class="banner-container">
+    <img src="images/banner.jpg" class="active">
+    <img src="images/banner2.jpg">
+    <img src="images/banner3.jpg">
+    <img src="images/banner4.jpg">
+  </div>
+
+  <div class="section-title">Our Products</div>
+
+  <div class="grid">
+    <div class="card" onclick="openModal('UID TOPUP')"><div class="thumb"><img src="images/idcodetopup.jpg"></div><div class="meta"><div class="title">UID TOPUP</div></div></div>
+    <div class="card" onclick="openModal('UNIPIN TOPUP')"><div class="thumb"><img src="images/unipin.jpg"></div><div class="meta"><div class="title">UNIPIN TOPUP</div></div></div>
+    <div class="card" onclick="openModal('AIRDROP UID')"><div class="thumb"><img src="images/airdrop.jpg"></div><div class="meta"><div class="title">AIRDROP UID</div></div></div>
+    <div class="card" onclick="openModal('WEEKLY LITE')"><div class="thumb"><img src="images/weeklylite.jpg"></div><div class="meta"><div class="title">WEEKLY LITE</div></div></div>
+    <div class="card" onclick="openModal('INDONESIA TOPUP')"><div class="thumb"><img src="images/Indonesia.jpg"></div><div class="meta"><div class="title">INDONESIA TOPUP</div></div></div>
+    <div class="card" onclick="openModal('LEVEL UP PASS')"><div class="thumb"><img src="images/leveluppass.jpg"></div><div class="meta"><div class="title">LEVEL UP PASS</div></div></div>
+    <div class="card" onclick="openModal('EVO ACCESS')"><div class="thumb"><img src="images/evoaccess.jpg"></div><div class="meta"><div class="title">EVO ACCESS</div></div></div>
+    <div class="card" onclick="openModal('IN GAME AIRDROP')"><div class="thumb"><img src="images/airdrop.jpg"></div><div class="meta"><div class="title">IN GAME AIRDROP</div></div></div>
+    <div class="card" onclick="openModal('GARENA SHELS')"><div class="thumb"><img src="images/shels.jpg"></div><div class="meta"><div class="title">GARENA SHELS</div></div></div>
+  </div>
+
+  <footer id="main-footer">
+    <div class="name">©FLAXO SHOP 2025 all copyright reserved.</div>
+    <div class="socials">
+      <a href="tel:01904166103"><i class="fas fa-phone"></i>Call</a>
+      <a href="mailto:flaxo777.ai@gmail.com"><i class="fas fa-envelope"></i>Mail</a>
+      <a href="https://www.instagram.com/flaxo777/"><i class="fab fa-instagram"></i>IG</a>
+      <a href="https://www.facebook.com/share/1CpLintzcq/"><i class="fab fa-facebook"></i>FB</a>
+    </div>
+  </footer>
+</div>
+
+<div class="navbar" id="fixed-navbar">
+  <a href="#"><i class="fas fa-home"></i>Home</a>
+  <a href="#"><i class="fas fa-book"></i>Tutorial</a>
+  <a href="#"><i class="fas fa-shopping-cart"></i>Order</a>
+  <a href="#"><i class="fas fa-user"></i>Profile</a>
+</div>
+
+<div id="footer-in-nav-wrapper">
+    <div class="footer-in-nav-content">
+        
+</div>
+</div>
+
+
+<div class="backdrop" id="modalBackdrop" onclick="closeModal()">
+  <div class="modal" id="modal" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+    <h2 id="modalTitle">Product</h2>
+    <button onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+// --- Modal ---
+function openModal(title){
+  document.getElementById('modalTitle').innerText = title;
+  document.getElementById('modalBackdrop').classList.add('show');
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modalBackdrop').classList.remove('show');
+  document.getElementById('modal').classList.remove('show');
+}
+
+// Products staggered animation (Original animation retained)
+window.onload = () => {
+  const cards = document.querySelectorAll('.card');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  cards.forEach((c,i)=>{
+    if (!prefersReducedMotion) {
+        setTimeout(()=>{c.classList.add('show');}, i*250);
+    } else {
+        c.classList.add('show');
+    }
+  });
+};
+
+// Banner slider
+const banners = document.querySelectorAll('.banner-container img');
+let current = 0, autoSlide = true;
+const showBanner = (index)=>{
+  banners.forEach((b,i)=>{
+    b.classList.remove('active','prev');
+    if(i==index) b.classList.add('active');
+    else if(i<index) b.classList.add('prev');
+  });
+};
+const nextBanner = ()=>{
+  current = (current+1)%banners.length;
+  showBanner(current);
+};
+let sliderInterval = setInterval(()=>{ if(autoSlide) nextBanner(); },4000);
+
+// Swipe
+let startX=0;
+const bannerContainer = document.querySelector('.banner-container');
+bannerContainer.addEventListener('touchstart',(e)=>{startX=e.touches[0].clientX; autoSlide=false;});
+bannerContainer.addEventListener('touchend',(e)=>{
+  const endX=e.changedTouches[0].clientX;
+  if(endX+30<startX) nextBanner();
+  else if(endX-30>startX) current=(current-1+banners.length)%banners.length,showBanner(current);
+  autoSlide=true;
+});
+
+
+// --- Fixed Footer Content Visibility ---
+
+const mainFooter = document.getElementById('main-footer');
+const footerWrapper = document.getElementById('footer-in-nav-wrapper');
+const footerInNavContent = footerWrapper.querySelector('.footer-in-nav-content');
+
+// Link data
+const linkData = {
+    'Call': { href: 'tel:01904166103', icon: 'fas fa-phone' },
+    'E-mail': { href: 'mailto:flaxo777.ai@gmail.com', icon: 'fas fa-envelope' },
+    'FB': { href: 'https://www.facebook.com/share/1CpLintzcq/', icon: 'fab fa-facebook' },
+    'Instagram': { href: 'https://www.instagram.com/flaxo777/', icon: 'fab fa-instagram' }
+};
+const copyrightText = '@FLAXO SHOP 2025 || all copyright reserved.';
+
+// Function to generate the simplified text content
+const generateSimplifiedContent = () => {
+    const socialsLine = document.createElement('div');
+    socialsLine.classList.add('footer-socials-text');
+    let linkText = '';
+    Object.keys(linkData).forEach(label => {
+        const data = linkData[label];
+        linkText += `<a href="${data.href}"><i class="${data.icon}"></i><span>${label}</span></a> | `;
+    });
+    socialsLine.innerHTML = linkText.slice(0, -3);
+
+    const copyrightLine = document.createElement('div');
+    copyrightLine.classList.add('footer-copyright-text');
+    copyrightLine.innerText = copyrightText;
+
+    footerInNavContent.innerHTML = '';
+    footerInNavContent.appendChild(copyrightLine);
+    footerInNavContent.appendChild(socialsLine);
+};
+generateSimplifiedContent();
+
+
+const handleFooterScroll = (entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            footerWrapper.classList.add('visible');
+        } else {
+            footerWrapper.classList.remove('visible');
+        }
+    });
+};
+
+// Intersection Observer Setup
+const footerObserver = new IntersectionObserver(handleFooterScroll, {
+    threshold: 0, 
+    rootMargin: "0px 0px -100px 0px"
+});
+
+// Start observing the footer element
+footerObserver.observe(mainFooter);
+</script>
+
+</body>
+</html>
